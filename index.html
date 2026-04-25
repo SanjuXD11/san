@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Copy Program</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body style="margin:0; background:#0f172a; color:white; font-family:sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; flex-direction:column;">
+
+<h2>📋 Tap to Copy</h2>
+
+<div onclick="copyText()" style="
+  background:#1e293b;
+  padding:20px;
+  border-radius:15px;
+  font-size:40px;
+  cursor:pointer;
+  box-shadow:0 0 20px rgba(0,0,0,0.5);
+  transition:0.3s;
+">
+  📋
+</div>
+
+<p id="status" style="margin-top:15px;color:#38bdf8;"></p>
+
+<script>
+function copyText() {
+  const text = `-- Sailors Table
+CREATE TABLE Sailors (
+    sid NUMBER PRIMARY KEY,
+    sname VARCHAR2(20),
+    rating NUMBER,
+    age NUMBER
+);
+
+-- Boats Table
+CREATE TABLE Boats (
+    bid NUMBER PRIMARY KEY,
+    bname VARCHAR2(20),
+    colour VARCHAR2(10)
+);
+
+-- Reserves Table
+CREATE TABLE Reserves (
+    sid NUMBER,
+    bid NUMBER,
+    FOREIGN KEY (sid) REFERENCES Sailors(sid),
+    FOREIGN KEY (bid) REFERENCES Boats(bid)
+);
+-- Sailors
+INSERT INTO Sailors VALUES (1, 'Aman', 5, 25);
+INSERT INTO Sailors VALUES (2, 'Bina', 7, 30);
+INSERT INTO Sailors VALUES (3, 'Chetan', 6, 28);
+INSERT INTO Sailors VALUES (4, 'Divya', 8, 35);
+
+-- Boats
+INSERT INTO Boats VALUES (101, 'Boat1', 'red');
+INSERT INTO Boats VALUES (102, 'Boat2', 'blue');
+INSERT INTO Boats VALUES (103, 'Boat3', 'red');
+INSERT INTO Boats VALUES (104, 'Boat4', 'green');
+
+-- Reserves
+INSERT INTO Reserves VALUES (1, 101);
+INSERT INTO Reserves VALUES (2, 102);
+INSERT INTO Reserves VALUES (3, 103);
+INSERT INTO Reserves VALUES (4, 104);
+
+COMMIT;
+SELECT s.sname
+FROM Sailors s
+WHERE s.sid IN (
+    SELECT r.sid
+    FROM Reserves r
+    WHERE r.bid IN (
+        SELECT b.bid
+        FROM Boats b
+        WHERE b.colour = 'red'
+    )
+);
+SELECT s.sname
+FROM Sailors s
+WHERE s.sid NOT IN (
+    SELECT r.sid
+    FROM Reserves r
+    WHERE r.bid = 104
+);
+SELECT s.sid, s.sname, r.bid
+FROM Sailors s
+JOIN Reserves r
+ON s.sid = r.sid;
+SELECT AVG(age)
+FROM Sailors
+WHERE age > (
+    SELECT AVG(age) FROM Sailors
+);
+
+--RankFinding
+CREATE TABLE Student (
+    rollno NUMBER,
+    name VARCHAR2(20),
+    marks NUMBER
+);
+INSERT INTO Student VALUES (1, 'Aman', 90);
+INSERT INTO Student VALUES (2, 'Bina', 85);
+INSERT INTO Student VALUES (3, 'Chetan', 80);
+INSERT INTO Student VALUES (4, 'Divya', 75);
+INSERT INTO Student VALUES (5, 'Esha', 70);
+
+COMMIT;
+SELECT rollno, name FROM Student
+WHERE marks = (
+    SELECT MIN(marks) FROM (
+        SELECT marks FROM Student
+        ORDER BY marks DESC
+    )
+    WHERE ROWNUM <= 4
+)
+UNION
+SELECT rollno, name FROM Student
+WHERE marks = (
+    SELECT MAX(marks) FROM (
+        SELECT marks FROM Student
+        ORDER BY marks ASC
+    )
+    WHERE ROWNUM <= 2
+);`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById("status").innerText = "✅ Copied!";
+  }).catch(() => {
+    document.getElementById("status").innerText = "❌ Failed to copy";
+  });
+}
+</script>
+
+</body>
+</html>
